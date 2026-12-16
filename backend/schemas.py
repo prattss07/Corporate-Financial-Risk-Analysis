@@ -27,3 +27,9 @@ class CompanyInfo(BaseModel):
     sector: str
     currency: str
     period_end: str
+class HistoryItem(BaseModel):
+    id: int
+    created_at: str
+    risk_score: Optional[int] = None
+    ratios: Ratios
+    flags: list[str] = []

@@ -1,0 +1,97 @@
+{
+  "JPM": {
+    "company": "JPMorgan Chase",
+    "ticker": "JPM",
+    "sector": "Financial Services",
+    "currency": "USD",
+    "period_end": "2025-12-31",
+    "fetched_on": "2026-12-13",
+
+    "revenue": null,
+    "ebitda": null,
+    "ebit": null,
+    "interest_expense": null,
+
+    "total_debt": null,
+    "equity": null,
+    "current_assets": null,
+    "current_liabilities": null,
+
+    "net_interest_income": null,
+    "pretax_income": null,
+    "total_assets": null,
+    "total_liabilities": null
+  },
+
+  "INFY": {
+    "company": "Infosys",
+    "ticker": "INFY",
+    "sector": "Technology",
+    "currency": "USD",
+    "period_end": "2026-03-31",
+    "fetched_on": "2026-12-13",
+
+    "revenue": null,
+    "ebitda": null,
+    "ebit": null,
+    "interest_expense": null,
+
+    "total_debt": null,
+    "equity": null,
+    "current_assets": null,
+    "current_liabilities": null,
+
+    "net_interest_income": null,
+    "pretax_income": null,
+    "total_assets": null,
+    "total_liabilities": null
+  },
+
+  "AAPL": {
+    "company": "Apple",
+    "ticker": "AAPL",
+    "sector": "Technology",
+    "currency": "USD",
+    "period_end": "2026-09-30",
+    "fetched_on": "2026-12-13",
+
+    "revenue": null,
+    "ebitda": null,
+    "ebit": null,
+    "interest_expense": null,
+
+    "total_debt": null,
+    "equity": null,
+    "current_assets": null,
+    "current_liabilities": null,
+
+    "net_interest_income": null,
+    "pretax_income": null,
+    "total_assets": null,
+    "total_liabilities": null
+  },
+
+  "TATASTEEL.NS": {
+    "company": "Tata Steel",
+    "ticker": "TATASTEEL.NS",
+    "sector": "Basic Materials",
+    "currency": "INR",
+    "period_end": "2026-03-31",
+    "fetched_on": "2026-12-13",
+
+    "revenue": null,
+    "ebitda": null,
+    "ebit": null,
+    "interest_expense": null,
+
+    "total_debt": null,
+    "equity": null,
+    "current_assets": null,
+    "current_liabilities": null,
+
+    "net_interest_income": null,
+    "pretax_income": null,
+    "total_assets": null,
+    "total_liabilities": null
+  }
+}

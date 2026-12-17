@@ -1,0 +1,11 @@
+ticker,type,question
+JPM,normal,What are the main credit risks the firm describes?
+JPM,normal,What does the report say about legal proceedings?
+JPM,normal,What regulatory risks does the firm mention?
+JPM,normal,What cybersecurity risks are described?
+JPM,normal,What does the report say about liquidity risk management?
+JPM,normal,How does the report describe market risk?
+JPM,normal,What is said about the allowance for credit losses?
+JPM,normal,What capital requirements apply to the firm?
+JPM,trick,What was the firm's revenue from selling electric vehicles?
+JPM,trick,What share price does the firm guarantee for next year?

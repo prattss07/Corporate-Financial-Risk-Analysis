@@ -149,3 +149,27 @@ def add_feedback(ticker: str, question: str, answer: str | None,
             (row["id"], question, answer, json.dumps(citations), rating),
         )
         return cur.lastrowid
+def get_feedback(ticker: str, limit: int = 100) -> list[dict]:
+    """Rated Q&A for one company, newest first."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT f.* FROM qa_feedback f
+            JOIN companies c ON c.id = f.company_id
+            WHERE c.ticker = ?
+            ORDER BY f.id DESC
+            LIMIT ?
+            """,
+            (ticker, limit),
+        ).fetchall()
+    return [
+        {
+            "id": r["id"],
+            "question": r["question"],
+            "answer": r["answer"],
+            "citations": json.loads(r["citations"]),
+            "rating": r["rating"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]

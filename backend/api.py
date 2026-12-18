@@ -28,16 +28,18 @@ app = FastAPI(title="CreditLens AI API", version="0.3.0", lifespan=lifespan)
 def _not_found(ticker: str) -> HTTPException:
     return HTTPException(status_code=404, detail=f"Unknown ticker: {ticker}")
 
-
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "mock_engine": engine.USE_MOCK, "mock_rag": engine.USE_MOCK_RAG}
 
 
 @app.get("/companies", response_model=list[CompanyInfo])
 def list_companies():
-    data = engine.load_companies()
-    return [CompanyInfo(**{k: v[k] for k in CompanyInfo.model_fields}) for v in data.values()]
+    meta = ("ticker", "company", "sector", "currency", "period_end")
+    return [
+        CompanyInfo(**{k: record[k] for k in meta}, report_available=engine.report_available(ticker))
+        for ticker, record in engine.load_companies().items()
+    ]
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)

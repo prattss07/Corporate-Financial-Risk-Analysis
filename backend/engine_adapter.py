@@ -20,7 +20,7 @@ USE_MOCK_RAG = os.getenv("USE_MOCK_RAG", "1") == "1"     # /ask (needs Gemini ke
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENGINE_DIR = BASE_DIR / "engine"
 DATA_PATH = ENGINE_DIR / "data" / "companies.json"   # the file Member 1's ingestion.py writes
-
+REPORTS_DIR = ENGINE_DIR / "data" / "reports"
 
 class UnknownTicker(Exception):
     """The ticker is not in companies.json."""
@@ -34,7 +34,9 @@ def load_companies() -> dict:
     with open(DATA_PATH, encoding="utf-8") as f:
         return json.load(f)
 
-
+def report_available(ticker: str) -> bool:
+    """Can /ask answer for this company? Mock mode answers for everyone."""
+    return USE_MOCK_RAG or (REPORTS_DIR / f"{ticker}.pdf").exists()
 def _use_engine_path():
     # His files use `from ingestion import ...`, so engine/ must be on Python's search path.
     if str(ENGINE_DIR) not in sys.path:

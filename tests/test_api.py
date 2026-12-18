@@ -1,7 +1,11 @@
 from io import BytesIO
 from openpyxl import load_workbook
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok"}
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert body["mock_engine"] is True and body["mock_rag"] is True
+def test_companies_report_available_in_mock_mode(client):
+    assert all(c["report_available"] for c in client.get("/companies").json())
 
 
 def test_companies_lists_four(client):

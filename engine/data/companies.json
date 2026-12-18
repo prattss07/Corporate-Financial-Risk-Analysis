@@ -5,93 +5,62 @@
     "sector": "Financial Services",
     "currency": "USD",
     "period_end": "2025-12-31",
-    "fetched_on": "2026-12-13",
-
-    "revenue": null,
+    "fetched_on": "2026-12-17",
+    "revenue": 181847000000.0,
     "ebitda": null,
     "ebit": null,
-    "interest_expense": null,
-
-    "total_debt": null,
-    "equity": null,
+    "interest_expense": 97898000000.0,
+    "total_debt": 499982000000.0,
+    "equity": 362438000000.0,
     "current_assets": null,
-    "current_liabilities": null,
-
-    "net_interest_income": null,
-    "pretax_income": null,
-    "total_assets": null,
-    "total_liabilities": null
+    "current_liabilities": null
   },
-
   "INFY": {
     "company": "Infosys",
     "ticker": "INFY",
     "sector": "Technology",
     "currency": "USD",
     "period_end": "2026-03-31",
-    "fetched_on": "2026-12-13",
-
-    "revenue": null,
-    "ebitda": null,
-    "ebit": null,
-    "interest_expense": null,
-
-    "total_debt": null,
-    "equity": null,
-    "current_assets": null,
-    "current_liabilities": null,
-
-    "net_interest_income": null,
-    "pretax_income": null,
-    "total_assets": null,
-    "total_liabilities": null
+    "fetched_on": "2026-12-17",
+    "revenue": 20158000000.0,
+    "ebitda": 5009000000.0,
+    "ebit": 4553000000.0,
+    "interest_expense": 47000000.0,
+    "total_debt": 967000000.0,
+    "equity": 9786000000.0,
+    "current_assets": 10912000000.0,
+    "current_liabilities": 5516000000.0
   },
-
   "AAPL": {
     "company": "Apple",
     "ticker": "AAPL",
     "sector": "Technology",
     "currency": "USD",
     "period_end": "2026-09-30",
-    "fetched_on": "2026-12-13",
-
-    "revenue": null,
-    "ebitda": null,
-    "ebit": null,
+    "fetched_on": "2026-12-17",
+    "revenue": 478834000000.0,
+    "ebitda": 171486000000.0,
+    "ebit": 158063000000.0,
     "interest_expense": null,
-
-    "total_debt": null,
-    "equity": null,
-    "current_assets": null,
-    "current_liabilities": null,
-
-    "net_interest_income": null,
-    "pretax_income": null,
-    "total_assets": null,
-    "total_liabilities": null
+    "total_debt": 80111000000.0,
+    "equity": 112093000000.0,
+    "current_assets": 173857000000.0,
+    "current_liabilities": 169915000000.0
   },
-
   "TATASTEEL.NS": {
     "company": "Tata Steel",
     "ticker": "TATASTEEL.NS",
     "sector": "Basic Materials",
     "currency": "INR",
     "period_end": "2026-03-31",
-    "fetched_on": "2026-12-13",
-
-    "revenue": null,
-    "ebitda": null,
-    "ebit": null,
-    "interest_expense": null,
-
-    "total_debt": null,
-    "equity": null,
-    "current_assets": null,
-    "current_liabilities": null,
-
-    "net_interest_income": null,
-    "pretax_income": null,
-    "total_assets": null,
-    "total_liabilities": null
+    "fetched_on": "2026-12-17",
+    "revenue": 2302934700000.0,
+    "ebitda": 357750200000.0,
+    "ebit": 231357500000.0,
+    "interest_expense": 71670600000.0,
+    "total_debt": 923816800000.0,
+    "equity": 1021676500000.0,
+    "current_assets": 725201700000.0,
+    "current_liabilities": 969176400000.0
   }
 }

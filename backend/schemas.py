@@ -60,3 +60,10 @@ class FeedbackRequest(BaseModel):
 class FeedbackResponse(BaseModel):
     id: int
     message: str
+class CompanyInfo(BaseModel):
+    ticker: str
+    company: str
+    sector: str
+    currency: str
+    period_end: str
+    report_available: bool = True

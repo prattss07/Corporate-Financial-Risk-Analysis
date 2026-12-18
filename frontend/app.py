@@ -1,5 +1,3 @@
-import re
-
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -149,6 +147,44 @@ with tab_overview:
             st.success("No red flags")
 
 # ------------------------------------------------------------------ compare
+with tab_compare:
+    st.caption("Analyzes every company. Each run is also saved to the history.")
+    if st.button("Compare all companies"):
+        with st.spinner("Analyzing all companies..."):
+            data = {}
+            for t in tickers:
+                try:
+                    data[t] = api.analyze(t)
+                except api.ApiError as error:
+                    st.error(f"{t}: {error}")
+            st.session_state.compare = data
+
+    data = st.session_state.compare
+    if data:
+        rows = [
+            {"Company": r["company"], "Risk score": r["risk_score"],
+             **{RATIO_LABELS[k]: v for k, v in r["ratios"].items()}}
+            for r in data.values()
+        ]
+        df = pd.DataFrame(rows)
+        st.dataframe(df, hide_index=True)
+
+        scored = df.dropna(subset=["Risk score"])
+        if not scored.empty:
+            st.plotly_chart(px.bar(scored, x="Company", y="Risk score", range_y=[0, 100],
+                                   title="Risk score (higher = riskier)"))
+        unrated = df[df["Risk score"].isna()]["Company"].tolist()
+        if unrated:
+            st.caption("Not rated: " + ", ".join(unrated))
+
+        metric = st.selectbox("Ratio to compare", list(RATIO_LABELS.values()))
+        sub = df.dropna(subset=[metric])
+        if sub.empty:
+            st.caption("No company has this ratio available.")
+        else:
+            st.plotly_chart(px.bar(sub, x="Company", y=metric, title=f"{metric} by company"))
+
+# ------------------------------------------------------------------ Q&A
 with tab_qa:
     st.caption("Answers use only the annual report and recent news. Every claim should carry a citation.")
     if not info.get("report_available", True):
@@ -177,6 +213,7 @@ with tab_qa:
         last = st.session_state.qa_last
         if last and last["ticker"] == ticker:
             render_answer(last)
+
 # ------------------------------------------------------------------ history
 with tab_history:
     try:

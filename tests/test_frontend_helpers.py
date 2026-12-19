@@ -1,5 +1,4 @@
-from frontend.helpers import fmt_ratio, highlight_citations, risk_band
-
+from frontend.helpers import fmt_bank_metric, fmt_ratio, highlight_citations, risk_band
 
 def test_fmt_ratio():
     assert fmt_ratio("ebitda_margin", 0.25) == "25.0%"
@@ -28,3 +27,7 @@ def test_highlight_escapes_dollar_signs():
 
 def test_highlight_leaves_other_brackets_alone():
     assert highlight_citations("[MOCK ANSWER] text") == "[MOCK ANSWER] text"
+def test_fmt_bank_metric():
+    assert fmt_bank_metric("equity_to_assets", 0.0834) == "8.34%"
+    assert fmt_bank_metric("leverage_multiple", 12.46) == "12.5x"
+    assert fmt_bank_metric("pretax_roa", None) == "N/A"

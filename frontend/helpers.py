@@ -35,3 +35,17 @@ def highlight_citations(text: str) -> str:
     """Escape $ (Streamlit would read it as maths) and colour [Page X] / [News X] tags."""
     text = text.replace("$", "\\$")
     return _CITATION.sub(lambda m: f":blue-background[{m.group(1)}]", text)
+BANK_LABELS = {
+    "equity_to_assets": "Equity / Assets",
+    "leverage_multiple": "Leverage (Assets / Equity)",
+    "pretax_roa": "Pre-tax ROA",
+    "nii_to_assets": "Net interest income / Assets",
+}
+
+
+def fmt_bank_metric(key: str, value) -> str:
+    if value is None:
+        return "N/A"
+    if key == "leverage_multiple":
+        return f"{value:.1f}x"
+    return f"{value:.2%}"

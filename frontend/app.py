@@ -1,10 +1,16 @@
+import logging
+from contextlib import contextmanager
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
 import api_client as api
-from helpers import RATIO_LABELS, fmt_ratio, highlight_citations, risk_band
+from helpers import (BANK_LABELS, RATIO_LABELS, fmt_bank_metric, fmt_ratio,
+                     highlight_citations, risk_band)
+
+logger = logging.getLogger("creditlens.ui")
 
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -15,6 +21,18 @@ st.session_state.setdefault("analysis", {})   # ticker -> /analyze result
 st.session_state.setdefault("compare", None)  # ticker -> result, for the Compare tab
 st.session_state.setdefault("qa_last", None)  # last question, response and rated flag
 st.session_state.setdefault("export", None)   # (ticker, xlsx bytes)
+
+
+@contextmanager
+def guard(section: str):
+    """Show a friendly message instead of a traceback if a tab crashes.
+    st.rerun() and st.stop() are not caught: they are not ordinary exceptions."""
+    try:
+        yield
+    except Exception:
+        logger.exception("UI error in %s", section)
+        st.error(f"Something went wrong in the {section} tab. Please try again, "
+                 "or pick another company.")
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -98,6 +116,11 @@ with st.sidebar:
         companies = load_companies()
     except api.ApiError as error:
         st.error(str(error))
+        st.caption("Start the backend with `uvicorn backend.api:app --reload`, then refresh this page.")
+        st.stop()
+
+    if not companies:
+        st.error("No companies are available. Run ingestion.py inside engine/ to create the data.")
         st.stop()
 
     tickers = [c["ticker"] for c in companies]
@@ -120,7 +143,7 @@ tab_overview, tab_compare, tab_qa, tab_history, tab_export = st.tabs(
 )
 
 # ------------------------------------------------------------------ overview
-with tab_overview:
+with tab_overview, guard("Overview"):
     result = st.session_state.analysis.get(ticker)
     if result is None:
         st.info("Choose a company in the sidebar and click **Analyze**.")
@@ -146,8 +169,23 @@ with tab_overview:
         else:
             st.success("No red flags")
 
+        bank = result.get("bank_metrics")
+        if bank:
+            st.subheader("Bank metrics")
+            st.caption("Descriptive only: these do not form a risk score. Capital adequacy and "
+                       "asset quality (for example non-performing loans) must be read from the "
+                       "annual report.")
+            for col, (key, label) in zip(st.columns(4), BANK_LABELS.items()):
+                col.metric(label, fmt_bank_metric(key, bank.get(key)))
+
+        notes = result.get("data_warnings") or []
+        if notes:
+            with st.expander(f"Data quality notes ({len(notes)})"):
+                for note in notes:
+                    st.write(f"• {note}")
+
 # ------------------------------------------------------------------ compare
-with tab_compare:
+with tab_compare, guard("Compare"):
     st.caption("Analyzes every company. Each run is also saved to the history.")
     if st.button("Compare all companies"):
         with st.spinner("Analyzing all companies..."):
@@ -185,7 +223,7 @@ with tab_compare:
             st.plotly_chart(px.bar(sub, x="Company", y=metric, title=f"{metric} by company"))
 
 # ------------------------------------------------------------------ Q&A
-with tab_qa:
+with tab_qa, guard("Cited Q&A"):
     st.caption("Answers use only the annual report and recent news. Every claim should carry a citation.")
     if not info.get("report_available", True):
         st.warning(f"No annual report has been added for {info['company']} yet, "
@@ -215,7 +253,7 @@ with tab_qa:
             render_answer(last)
 
 # ------------------------------------------------------------------ history
-with tab_history:
+with tab_history, guard("History"):
     try:
         runs = api.history(ticker, 20)
     except api.ApiError as error:
@@ -238,7 +276,7 @@ with tab_history:
                                     range_y=[0, 100], title="Risk score over time"))
 
 # ------------------------------------------------------------------ export
-with tab_export:
+with tab_export, guard("Export"):
     st.caption("Excel credit brief: ratios, risk flags and rated Q&A.")
     if st.button("Prepare Excel brief"):
         with st.spinner("Building the workbook..."):

@@ -173,3 +173,28 @@ def get_feedback(ticker: str, limit: int = 100) -> list[dict]:
         }
         for r in rows
     ]
+def get_all_feedback(rating: int | None = None, limit: int = 500) -> list[dict]:
+    """Rated Q&A across all companies, newest first. Optionally only one rating (+1 or -1)."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT f.*, c.ticker FROM qa_feedback f
+            JOIN companies c ON c.id = f.company_id
+            WHERE (? IS NULL OR f.rating = ?)
+            ORDER BY f.id DESC
+            LIMIT ?
+            """,
+            (rating, rating, limit),
+        ).fetchall()
+    return [
+        {
+            "id": r["id"],
+            "ticker": r["ticker"],
+            "question": r["question"],
+            "answer": r["answer"],
+            "citations": json.loads(r["citations"]),
+            "rating": r["rating"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]

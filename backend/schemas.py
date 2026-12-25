@@ -1,6 +1,12 @@
-from typing import Optional
-from pydantic import BaseModel, Field
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
+
+from pydantic import BaseModel, Field, StringConstraints
+
+# Input cleaning: trim spaces, upper-case tickers, then check the length.
+Ticker = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True,
+                                          min_length=1, max_length=20)]
+Question = Annotated[str, StringConstraints(strip_whitespace=True,
+                                            min_length=3, max_length=500)]
 
 
 class Ratios(BaseModel):
@@ -11,7 +17,14 @@ class Ratios(BaseModel):
 
 
 class AnalyzeRequest(BaseModel):
-    ticker: str = Field(..., examples=["INFY"])
+    ticker: Ticker = Field(..., examples=["INFY"])
+
+
+class BankMetrics(BaseModel):
+    equity_to_assets: Optional[float] = None
+    leverage_multiple: Optional[float] = None
+    pretax_roa: Optional[float] = None
+    nii_to_assets: Optional[float] = None
 
 
 class AnalyzeResponse(BaseModel):
@@ -20,27 +33,34 @@ class AnalyzeResponse(BaseModel):
     risk_score: Optional[int] = Field(default=None, ge=0, le=100)
     ratios: Ratios
     flags: list[str] = []
-
-
+    bank_metrics: Optional[BankMetrics] = None
+    data_warnings: list[str] = []
 class CompanyInfo(BaseModel):
     ticker: str
     company: str
     sector: str
     currency: str
     period_end: str
+    report_available: bool = True
+
+
 class HistoryItem(BaseModel):
     id: int
     created_at: str
     risk_score: Optional[int] = None
     ratios: Ratios
     flags: list[str] = []
+
+
 class Citation(BaseModel):
     label: str                     # "Page 12" or "News 2"
     page: Optional[int] = None     # only for report pages
     quote: Optional[str] = None    # supporting passage, if the engine provides it
+
+
 class AskRequest(BaseModel):
-    ticker: str = Field(..., examples=["INFY"])
-    question: str = Field(..., min_length=3, max_length=500)
+    ticker: Ticker = Field(..., examples=["INFY"])
+    question: Question
 
 
 class AskResponse(BaseModel):
@@ -50,20 +70,17 @@ class AskResponse(BaseModel):
 
 
 class FeedbackRequest(BaseModel):
-    ticker: str
-    question: str = Field(..., min_length=3, max_length=500)
-    answer: Optional[str] = None
-    citations: list[Citation] = []
+    ticker: Ticker
+    question: Question
+    answer: Optional[str] = Field(default=None, max_length=5000)
+    citations: list[Citation] = Field(default=[], max_length=20)
     rating: Literal[-1, 1]
 
 
 class FeedbackResponse(BaseModel):
     id: int
     message: str
-class CompanyInfo(BaseModel):
-    ticker: str
-    company: str
-    sector: str
-    currency: str
-    period_end: str
-    report_available: bool = True
+
+
+class ErrorResponse(BaseModel):
+    detail: str

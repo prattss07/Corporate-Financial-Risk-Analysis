@@ -3,6 +3,7 @@ import logging
 import os
 import re
 import sys
+import threading
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -10,6 +11,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from backend.excel_stub import build_workbook
+from analytics.bank_metrics import compute_bank_metrics
+from analytics.data_quality import check_record
 
 load_dotenv()
 logger = logging.getLogger("creditlens")
@@ -22,25 +25,49 @@ ENGINE_DIR = BASE_DIR / "engine"
 DATA_PATH = ENGINE_DIR / "data" / "companies.json"   # the file Member 1's ingestion.py writes
 REPORTS_DIR = ENGINE_DIR / "data" / "reports"
 
+
 class UnknownTicker(Exception):
     """The ticker is not in companies.json."""
 
 
 class EngineUnavailable(Exception):
-    """The real Q&A engine could not answer (missing report, API failure, ...)."""
+    """A dependency (data file, engine, Gemini, PDF) failed. The message is safe to show users."""
 
 
 def load_companies() -> dict:
-    with open(DATA_PATH, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(DATA_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError) as error:
+        logger.error("Cannot read %s: %s", DATA_PATH, error)
+        raise EngineUnavailable(
+            "Company data is not available. Run ingestion.py inside engine/ to create it."
+        ) from error
+
 
 def report_available(ticker: str) -> bool:
     """Can /ask answer for this company? Mock mode answers for everyone."""
     return USE_MOCK_RAG or (REPORTS_DIR / f"{ticker}.pdf").exists()
+
+
 def _use_engine_path():
     # His files use `from ingestion import ...`, so engine/ must be on Python's search path.
     if str(ENGINE_DIR) not in sys.path:
         sys.path.insert(0, str(ENGINE_DIR))
+
+
+def _explain(error: Exception) -> str:
+    """Turn a raw engine/Gemini exception into a message that is safe and useful to show."""
+    text = str(error).lower()
+    if "429" in text or "resource_exhausted" in text or "quota" in text:
+        return "The language-model rate limit was reached. Please wait a minute and try again."
+    if "api key" in text or "api_key" in text or "401" in text or "403" in text:
+        return "The Gemini API key is missing or was not accepted. Check GEMINI_API_KEY in .env."
+    if "no text in this pdf" in text or "scanned" in text:
+        return "This report has no readable text (it may be a scanned copy)."
+    if "timed out" in text or "timeout" in text or "connection" in text or "network" in text:
+        return "Could not reach the language-model service. Check your internet connection."
+    return "The Q&A engine failed. Check the server log for details."
 
 
 # ---------- Mock analysis (INFY is based on his real sample, the rest are placeholders) ----------
@@ -79,18 +106,38 @@ _MOCK = {
 }
 
 
+def _enrich(result: dict, record: dict) -> dict:
+    """Attach bank metrics and data-quality warnings. A failure here must not break the analysis."""
+    try:
+        return {
+            **result,
+            "bank_metrics": compute_bank_metrics(record),
+            "data_warnings": check_record(record),
+        }
+    except Exception:
+        logger.exception("Analytics enrichment failed")
+        return result
+
+
 def analyze(ticker: str) -> dict:
-    """Return {company, risk_score, ratios, flags}. Raises UnknownTicker."""
+    """Return {company, risk_score, ratios, flags, bank_metrics, data_warnings}.
+    Raises UnknownTicker or EngineUnavailable."""
     records = load_companies()
     if ticker not in records:
         raise UnknownTicker(ticker)
+    record = records[ticker]
+
     if USE_MOCK:
-        return _MOCK[ticker]
+        return _enrich(_MOCK[ticker], record)
 
-    _use_engine_path()
-    from engine.risk_engine import CreditRiskAnalyzer
-    return CreditRiskAnalyzer(records[ticker]).analyze()
-
+    try:
+        _use_engine_path()
+        from engine.risk_engine import CreditRiskAnalyzer
+        result = CreditRiskAnalyzer(record).analyze()
+    except Exception as error:
+        logger.exception("Analysis engine failed for %s", ticker)
+        raise EngineUnavailable("The analysis engine failed for this company.") from error
+    return _enrich(result, record)
 
 # ---------- Q&A ----------
 
@@ -146,13 +193,22 @@ def _to_ask_response(result: dict) -> dict:
 
 
 @lru_cache(maxsize=8)
-def _get_pipeline(ticker: str):
-    """Build and index one pipeline per ticker, once. Loading the model is slow."""
+def _build_pipeline(ticker: str):
+    """Build and index one pipeline per ticker. Slow the first time (model load + indexing)."""
     _use_engine_path()
     from engine.rag_pipeline import RAGPipeline
     rag = RAGPipeline(ticker)
     rag.index_report()
     return rag
+
+
+_pipeline_lock = threading.Lock()
+
+
+def _get_pipeline(ticker: str):
+    # One build at a time: a request that timed out may still be indexing in the background.
+    with _pipeline_lock:
+        return _build_pipeline(ticker)
 
 
 def ask(ticker: str, question: str) -> dict:
@@ -168,9 +224,14 @@ def ask(ticker: str, question: str) -> dict:
         raise EngineUnavailable(f"No annual report PDF found for {ticker}.") from error
     except Exception as error:
         logger.exception("Q&A engine failed for %s", ticker)
-        raise EngineUnavailable("The Q&A engine failed. Check the Gemini key, network and logs.") from error
+        raise EngineUnavailable(_explain(error)) from error
 
-
+def raw_ask(ticker: str, question: str) -> dict:
+    """Member 1's untranslated output {question, answer, sources[, evidence]}, used by the evaluator.
+    It always calls the real pipeline, whatever USE_MOCK_RAG says."""
+    if ticker not in load_companies():
+        raise UnknownTicker(ticker)
+    return _get_pipeline(ticker).ask(question)
 # ---------- Excel ----------
 
 def export_excel(ticker: str, analysis: dict, qa_rows: list[dict]) -> bytes:
@@ -178,11 +239,16 @@ def export_excel(ticker: str, analysis: dict, qa_rows: list[dict]) -> bytes:
     if USE_MOCK:
         return build_workbook(ticker, analysis, qa_rows)
 
-    _use_engine_path()
-    from engine.exporter import export_brief
-    from engine.ingestion import fetch_news
+    try:
+        _use_engine_path()
+        from engine.exporter import export_brief
+        from engine.ingestion import fetch_news
 
-    qa = [{"question": r["question"], "answer": r["answer"] or "Not Found"} for r in qa_rows]
-    buffer = BytesIO()
-    export_brief(analysis, buffer, qa=qa, news=fetch_news(analysis["company"]))
-    return buffer.getvalue()
+        qa = [{"question": r["question"], "answer": r["answer"] or "Not Found"} for r in qa_rows]
+        buffer = BytesIO()
+        core = {k: analysis[k] for k in ("company", "risk_score", "ratios", "flags")}
+        export_brief(core, buffer, qa=qa, news=fetch_news(analysis["company"]))
+        return buffer.getvalue()
+    except Exception as error:
+        logger.exception("Excel export failed for %s", ticker)
+        raise EngineUnavailable("The Excel brief could not be built.") from error

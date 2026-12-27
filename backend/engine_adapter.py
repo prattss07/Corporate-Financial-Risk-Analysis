@@ -5,7 +5,6 @@ import re
 import sys
 import threading
 from functools import lru_cache
-from io import BytesIO
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -236,19 +235,8 @@ def raw_ask(ticker: str, question: str) -> dict:
 
 def export_excel(ticker: str, analysis: dict, qa_rows: list[dict]) -> bytes:
     """Return the finished .xlsx file as bytes."""
-    if USE_MOCK:
-        return build_workbook(ticker, analysis, qa_rows)
-
     try:
-        _use_engine_path()
-        from engine.exporter import export_brief
-        from engine.ingestion import fetch_news
-
-        qa = [{"question": r["question"], "answer": r["answer"] or "Not Found"} for r in qa_rows]
-        buffer = BytesIO()
-        core = {k: analysis[k] for k in ("company", "risk_score", "ratios", "flags")}
-        export_brief(core, buffer, qa=qa, news=fetch_news(analysis["company"]))
-        return buffer.getvalue()
+        return build_workbook(ticker, analysis, qa_rows, load_companies().get(ticker))
     except Exception as error:
         logger.exception("Excel export failed for %s", ticker)
         raise EngineUnavailable("The Excel brief could not be built.") from error

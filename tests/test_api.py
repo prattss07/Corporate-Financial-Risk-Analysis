@@ -82,7 +82,7 @@ def test_export_is_a_valid_excel_file(client):
     assert "spreadsheetml" in r.headers["content-type"]
     assert "creditlens_INFY.xlsx" in r.headers["content-disposition"]
     wb = load_workbook(BytesIO(r.content))
-    assert wb.sheetnames == ["Ratios", "Risk Flags", "Cited Q&A"]
+    assert wb.sheetnames == ["Summary", "Ratios", "Financials", "Cited Q&A", "Notes"]
 
 
 def test_export_unknown_ticker(client):

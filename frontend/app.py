@@ -1,5 +1,6 @@
 import logging
 from contextlib import contextmanager
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -138,8 +139,8 @@ with st.sidebar:
 
 st.title(info["company"])
 
-tab_overview, tab_compare, tab_qa, tab_history, tab_export = st.tabs(
-    ["Overview", "Compare", "Cited Q&A", "History", "Export"]
+tab_overview, tab_compare, tab_qa, tab_history, tab_export, tab_eval = st.tabs(
+    ["Overview", "Compare", "Cited Q&A", "History", "Export", "Evaluation"]
 )
 
 # ------------------------------------------------------------------ overview
@@ -289,3 +290,58 @@ with tab_export, guard("Export"):
     if ready and ready[0] == ticker:
         st.download_button("⬇ Download Excel brief", data=ready[1],
                            file_name=f"creditlens_{ticker}.xlsx", mime=XLSX_MIME)
+
+
+# ------------------------------------------------------------------ evaluation
+with tab_eval, guard("Evaluation"):
+    folder = Path(__file__).resolve().parent.parent / "eval_results"
+    latest = {}
+    for path in sorted(folder.glob("eval_*.csv")):   # oldest first, so newer runs win
+        run = pd.read_csv(path, encoding="utf-8-sig")
+        run = run[run["outcome"] != "error"]
+        for name, group in run.groupby("ticker"):
+            latest[name] = group
+
+    if not latest:
+        st.info("No evaluation results yet. Run analytics.rag_eval first.")
+    else:
+        rows = []
+        for name, group in latest.items():
+            real = group[group["answerable"]]
+            trick = group[~group["answerable"]]
+            rows.append({
+                "Company": name,
+                "Correct, expected page (%)": round(100 * (real["outcome"] == "correct").mean()),
+                "Correct, any page (%)": round(
+                    100 * real["outcome"].isin(["correct", "wrong_page"]).mean()),
+                "Trick questions refused":
+                    f"{(trick['outcome'] == 'correct_refusal').sum()}/{len(trick)}",
+            })
+        table = pd.DataFrame(rows)
+        st.caption("Latest saved RAG evaluation run for each company.")
+        st.dataframe(table, hide_index=True)
+        st.plotly_chart(px.bar(
+            table, x="Company",
+            y=["Correct, expected page (%)", "Correct, any page (%)"],
+            barmode="group", range_y=[0, 100]))
+
+        st.subheader("Test questions and answers")
+        chosen = st.selectbox("Company to review", sorted(latest))
+        labels = {
+            "correct": "✅ Correct",
+            "wrong_page": "🟡 Right answer, different page",
+            "wrong_answer": "❌ Wrong answer",
+            "false_refusal": "❌ Not found",
+            "correct_refusal": "✅ Trick question refused",
+            "hallucination": "❌ Made up an answer",
+        }
+        detail = latest[chosen]
+        st.dataframe(
+            pd.DataFrame({
+                "Question": detail["question"],
+                "Result": detail["outcome"].map(labels),
+                "Answer": detail["answer"].fillna(""),
+                "Cited": detail["cited"].fillna(""),
+            }),
+            hide_index=True,
+        )

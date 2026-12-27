@@ -1,0 +1,21 @@
+{
+  "label": "k10",
+  "created": "20261227_131324",
+  "sheet": "data/eval_questions.csv",
+  "metrics": {
+    "planned": 10,
+    "graded": 10,
+    "errors": 0,
+    "answerable": 8,
+    "trick": 2,
+    "accuracy": 0.0,
+    "answer_accuracy_any_page": 0.5,
+    "false_refusal_rate": 0.5,
+    "trick_refusal_rate": 1.0,
+    "hallucinations": 0,
+    "retrieval_hit_rate": 0.0,
+    "page_hit_rate": 0.0,
+    "citation_validity": 1.0,
+    "uncited_answers": 0
+  }
+}

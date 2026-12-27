@@ -1,0 +1,21 @@
+{
+  "label": "after-fix",
+  "created": "20261227_124314",
+  "sheet": "data/eval_questions.csv",
+  "metrics": {
+    "planned": 10,
+    "graded": 10,
+    "errors": 0,
+    "answerable": 8,
+    "trick": 2,
+    "accuracy": 0.625,
+    "answer_accuracy_any_page": 0.625,
+    "false_refusal_rate": 0.375,
+    "trick_refusal_rate": 1.0,
+    "hallucinations": 0,
+    "retrieval_hit_rate": 0.625,
+    "page_hit_rate": 0.625,
+    "citation_validity": 1.0,
+    "uncited_answers": 0
+  }
+}

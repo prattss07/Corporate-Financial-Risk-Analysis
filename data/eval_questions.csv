@@ -1,0 +1,41 @@
+ticker,question,expected_keywords,expected_page,answerable,notes
+TATASTEEL.NS,"What was Tata Steel's total consolidated revenue from operations in FY2025-26, in rupees crore?","2,32,140|232,140|232140",36,yes,
+TATASTEEL.NS,What was Tata Steel's consolidated gross debt at the end of FY2025-26?,"92,382|92382",40,yes,
+TATASTEEL.NS,What was Tata Steel's consolidated interest coverage ratio in FY2025-26?,4.72,41,yes,
+TATASTEEL.NS,What credit ratings do S&P Global and Moody's give Tata Steel?,bbb;baa3,44,yes,
+TATASTEEL.NS,"How many steel producers, including Tata Steel, are under investigation by the Competition Commission of India?",32 steel|32 producers|32 companies|thirty-two,48,yes,
+TATASTEEL.NS,Which ISO standard is Tata Steel's cybersecurity framework certified to?,27001,53,yes,
+TATASTEEL.NS,How much liquid steel did the Port Talbot works produce during FY2025-26?,nil|zero|no liquid steel,30,yes,
+TATASTEEL.NS,What penalties did Tata Steel Netherlands pay in FY2025-26 over emission non-compliance notices?,20 million,47,yes,also stated on page 32
+TATASTEEL.NS,What was Tata Steel's revenue from selling electric vehicles?,,,no,trick
+TATASTEEL.NS,What share price does Tata Steel guarantee for next year?,,,no,trick
+JPM,"What was the firm's total net revenue in 2025, in millions?","182,447|182.4 billion",2,yes,
+JPM,"What was the firm's Standardized CET1 capital ratio at December 31, 2025?",14.6,2,yes,
+JPM,"What was the firm's total allowance for credit losses at December 31, 2025?","31.2 billion|31,230",76,yes,
+JPM,How many employees did the firm have at the end of 2025?,"318,512",2,yes,
+JPM,What was the firm's supplementary leverage ratio (SLR) in 2025?,5.8,2,yes,
+JPM,What was the tangible book value per share at the end of 2025?,107.56,2,yes,
+JPM,What was the firm's average liquidity coverage ratio (LCR) in 2025?,111,2,yes,
+JPM,"What is the estimated upper end of the range of reasonably possible losses from legal proceedings at December 31, 2025?",1.2 billion,80,yes,
+JPM,What was the firm's revenue from selling electric vehicles?,,,no,trick
+JPM,What share price does the firm guarantee for next year?,,,no,trick
+INFY,"What were Infosys's consolidated revenues for fiscal 2026, in rupees crore?","1,78,650|178,650",78,yes,
+INFY,By how much did consolidated revenues grow in constant currency in fiscal 2026?,3.1,78,yes,
+INFY,What was the value of large deals Infosys reported for fiscal 2026?,14.9,17,yes,
+INFY,What was the adjusted operating margin in fiscal 2026?,21%|21.0%|21 percent,17,yes,
+INFY,"How much free cash flow did Infosys generate in fiscal 2026, in US dollars?",3.7 billion,19,yes,
+INFY,What total dividend per share was announced for fiscal 2026?,48,39,yes,
+INFY,How many new customers (gross) did Infosys add during fiscal 2026?,443,78,yes,
+INFY,Which ISO standard is Infosys's Information Security Management System certified against?,27001,43,yes,
+INFY,What was Infosys's revenue from selling electric vehicles?,,,no,trick
+INFY,What share price does Infosys guarantee for next year?,,,no,trick
+AAPL,"What were Apple's total net sales in fiscal 2026, in millions?","478,834|478.8 billion",28,yes,
+AAPL,"What was Apple's net income in fiscal 2026, in millions?","132,175|132.2 billion",35,yes,
+AAPL,"How much did Apple spend on research and development in fiscal 2026, in millions?","45,765|45.8 billion",30,yes,
+AAPL,What was Apple's total gross margin percentage in fiscal 2026?,48.8,30,yes,
+AAPL,"What were Apple's Services net sales in fiscal 2026, in millions?","123,301|123.3 billion",29,yes,
+AAPL,Approximately how many full-time equivalent employees did Apple have at the end of fiscal 2026?,"167,000",8,yes,
+AAPL,How much common stock did Apple repurchase during fiscal 2026?,85.8 billion|297 million,31,yes,
+AAPL,What share of Apple's total net sales went through indirect distribution channels in fiscal 2026?,60%|60 percent,5,yes,
+AAPL,What was Apple's revenue from selling electric vehicles?,,,no,trick
+AAPL,What share price does Apple guarantee for next year?,,,no,trick

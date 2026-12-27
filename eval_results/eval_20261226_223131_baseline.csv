@@ -1,0 +1,4 @@
+﻿ticker,question,answerable,outcome,keyword_ok,page_ok,retrieval_ok,citation_valid,uncited,cited,retrieved,answer,error
+TATASTEEL.NS,"What was Tata Steel's total consolidated revenue from operations in FY2025-26, in rupees crore?",True,error,,,,,,,,,ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.
+TATASTEEL.NS,What was Tata Steel's consolidated gross debt at the end of FY2025-26?,True,error,,,,,,,,,ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.
+TATASTEEL.NS,What was Tata Steel's consolidated interest coverage ratio in FY2025-26?,True,error,,,,,,,,,ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.

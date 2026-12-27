@@ -77,7 +77,7 @@ class RAGPipeline:
                 documents=[c["text"] for c in batch],
                 metadatas=[{"page_number": c["page_number"]} for c in batch])
 
-    def retrieve(self, question, k=5):
+    def retrieve(self, question, k=10):
         found = self.collection.query(query_texts=[question], n_results=k)
         return [{"label": f"Page {meta['page_number']}", "text": text}
                 for text, meta in zip(found["documents"][0], found["metadatas"][0])]

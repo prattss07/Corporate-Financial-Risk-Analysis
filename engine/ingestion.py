@@ -211,6 +211,10 @@ def fetch_financials(ticker, previous_record=None):
 
     for key, names in BALANCE_ROWS.items():
         record[key] = _latest(balance, names)
+    for key, names in BANK_INCOME_ROWS.items():
+        record[key] = _latest(income, names)
+    for key, names in BANK_BALANCE_ROWS.items():
+        record[key] = _latest(balance, names)
 
     # Keep existing metadata (sector/currency) rather than making an extra
     # stock.info request, which can trigger additional Yahoo requests.

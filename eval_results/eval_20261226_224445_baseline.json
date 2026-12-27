@@ -1,0 +1,21 @@
+{
+  "label": "baseline",
+  "created": "20261226_224445",
+  "sheet": "data/eval_questions.csv",
+  "metrics": {
+    "planned": 10,
+    "graded": 0,
+    "errors": 3,
+    "answerable": 0,
+    "trick": 0,
+    "accuracy": null,
+    "answer_accuracy_any_page": null,
+    "false_refusal_rate": null,
+    "trick_refusal_rate": null,
+    "hallucinations": 0,
+    "retrieval_hit_rate": null,
+    "page_hit_rate": null,
+    "citation_validity": null,
+    "uncited_answers": 0
+  }
+}

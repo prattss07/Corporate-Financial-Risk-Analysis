@@ -78,9 +78,3 @@ python -m analytics.feedback_to_eval   # turn thumbs-down ratings into new test 
 ```powershell
 python -m pytest -q
 ```
-
-## Screenshots
-![Overview](screenshots/overview.png)
-![Compare](screenshots/compare.png)
-![Cited Q&A](screenshots/qa.png)
-![Evaluation](screenshots/evaluation.png)

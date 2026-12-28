@@ -1,4 +1,4 @@
-# CreditLens AI: Corporate Credit Risk and Filings Copilot
+# CreditLens 
 
 Analyses a company's financial health and answers risk questions from its annual report, with page citations. Ratios and risk scores are calculated in Python, not by the AI.
 
